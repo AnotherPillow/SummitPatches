@@ -1,0 +1,18 @@
+{
+  /*
+   | This file is automatically updated by ModManifestBuilder
+   | when the project is compiled.
+   | 
+   | Changes made to this file may be overwritten.
+   | 
+   */
+  "$schema": "https://smapi.io/schemas/manifest.json",
+  "UniqueID": "Pillow.BeaSummitPatches",
+  "Name": "Bea's Summit Mod Patches",
+  "Author": "Pillow",
+  "Version": "1.0.0-Debug",
+  "Description": "Summit Patches for Bea's summit mod (summit is pain)",
+  "MinimumApiVersion": "4.0.0",
+  "MinimumGameVersion": "1.6",
+  "EntryDll": "BeaSummitPatches.dll"
+}

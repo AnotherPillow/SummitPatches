@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableHarmony>true</EnableHarmony> 
+    <LangVersion>latest</LangVersion>
+
+    <UniqueID>Pillow.BeaSummitPatches</UniqueID>
+    <Name>Bea's Summit Mod Patches</Name>
+    <Description>Summit Patches for Bea's summit mod (summit is pain)</Description>
+    <Version>1.0.0</Version>
+    <Authors>Pillow</Authors>
+    <MinimumApiVersion>4.0.0</MinimumApiVersion>
+    <MinimumGameVersion>1.6</MinimumGameVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Leclair.Stardew.ModManifestBuilder" Version="2.4.1" />
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+  </ItemGroup>
+
+</Project>
