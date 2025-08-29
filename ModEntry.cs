@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics              ;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewModdingAPI.Utilities;
@@ -58,12 +58,22 @@ namespace BeaSummitPatches
                 postfix: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.UpdateWhenCurrentLocation_Postfix))
             );
 
+            harmony.Patch(
+                original: AccessTools.Method(typeof(StardewValley.Game1), nameof(StardewValley.Game1.drawWeather)),
+                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_updateWeather_Transpiler))
+            );
+
+            harmony.Patch(
+                original: AccessTools.Method(typeof(StardewValley.GameLocation), nameof(StardewValley.GameLocation.setUpLocationSpecificFlair)),
+                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.GameLocation_setUpLocationSpecificFlair_Transpiler))
+            );
+
         }
 
         // return false to skip original, true to run the original
         public static bool UpdateWhenCurrentLocation_Prefix(Summit __instance, GameTime time)
         {
-            // smonitor.Log("prefix called!", LogLevel.Info);
+            smonitor.Log($"update when current location prefix called! is raining here: {Game1.currentLocation.IsRainingHere()}, other check {!Game1.eventUp || Game1.currentLocation.isTileOnMap(new Vector2(Game1.viewport.X / 64, Game1.viewport.Y / 64))}", LogLevel.Info);
             GameLocation_UpdateWhenCurrentLocation_Call(__instance, time);
 
             return false;
@@ -72,6 +82,102 @@ namespace BeaSummitPatches
         public static void UpdateWhenCurrentLocation_Postfix(Summit __instance)
         {
             // smonitor.Log("postfix called!", LogLevel.Info);
+        }
+        
+        public static IEnumerable<CodeInstruction> Game1_updateWeather_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        {
+            try
+            {
+                CodeMatcher matcher = new(instructions, generator);
+
+                // refuses to work for some reason
+
+                // IL_02b3: call class StardewValley.GameLocation StardewValley.Game1::get_currentLocation()
+                // IL_02b8: isinst StardewValley.Locations.Summit
+                // IL_02bd: brtrue IL_03ab
+
+                matcher.MatchStartForward(
+                    [
+                        new(OpCodes.Call, AccessTools.PropertyGetter(typeof(Game1), nameof(Game1.currentLocation))),
+                        new(OpCodes.Isinst, typeof(Summit)),
+                        new(OpCodes.Brtrue),
+                    ]
+                );
+
+                matcher.ThrowIfNotMatch("Failed to match summit check");
+                matcher.RemoveInstructions(3);
+
+                // matcher.Instructions().ForEach(inst =>
+                //     {
+                //         Console.WriteLine(inst);
+                //     }
+                // );
+
+                return matcher.Instructions();
+            }
+            catch (Exception err)
+            {
+                smonitor.Log($"Error in Game1_updateWeather_Transpiler:\n{err}", LogLevel.Error);
+                return instructions;
+            }
+        }
+
+        public static IEnumerable<CodeInstruction> GameLocation_setUpLocationSpecificFlair_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        {
+            try
+            {
+                CodeMatcher matcher = new(instructions, generator);
+
+                // refuses to work for some reason
+
+                // IL_02b1: ldloc.s 7
+                // IL_02b3: ldstr "Summit"
+                // IL_02b8: call bool [System.Runtime]System.String::op_Equality(string, string)
+                // IL_02bd: brtrue IL_0514
+
+                // // break;
+                // IL_02c2: ret
+
+
+                matcher.MatchStartForward(
+                    [
+                        // new(OpCodes.Ldloc_S),
+                        new(OpCodes.Ldstr, "Summit"),
+                        // new(OpCodes.Call),
+                        // new(OpCodes.Brtrue),
+                        // new(OpCodes.Ret),
+                    ]
+                );
+
+                
+
+                matcher.ThrowIfNotMatch("Failed to match gamelocation specific flair check");
+                matcher.RemoveInstructions(1);
+                matcher.InsertAndAdvance(
+                    [
+                        new(OpCodes.Ldstr, "BeaSummitPatches.SummitDarkReplacement"),
+                    ]
+                );
+
+                matcher.Instructions().ForEach(inst =>
+                    {
+                        smonitor.Log(inst.ToString(), LogLevel.Info);
+                    }
+                );
+
+                // matcher.Instructions().ForEach(inst =>
+                //     {
+                //         Console.WriteLine(inst);
+                //     }
+                // );
+
+                return matcher.Instructions();
+            }
+            catch (Exception err)
+            {
+                smonitor.Log($"Error in GameLocation_setUpLocationSpecificFlair_Transpiler:\n{err}", LogLevel.Error);
+                return instructions;
+            }
         }
     }
 }
