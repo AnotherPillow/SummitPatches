@@ -60,7 +60,8 @@ namespace BeaSummitPatches
 
             harmony.Patch(
                 original: AccessTools.Method(typeof(StardewValley.Game1), nameof(StardewValley.Game1.drawWeather)),
-                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_updateWeather_Transpiler))
+                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_drawWeather_Transpiler)),
+                postfix: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_drawWeather_Postfix))
             );
 
         }
@@ -68,6 +69,8 @@ namespace BeaSummitPatches
         // return false to skip original, true to run the original
         public static bool UpdateWhenCurrentLocation_Prefix(Summit __instance, GameTime time)
         {
+            // for some reason despite preventing birds this still makes wind noises..?
+
             // smonitor.Log($"update when current location prefix called! is raining here: {Game1.currentLocation.IsRainingHere()}, other check {!Game1.eventUp || Game1.currentLocation.isTileOnMap(new Vector2(Game1.viewport.X / 64, Game1.viewport.Y / 64))}, current ambient colour {Game1.ambientLight.ToVector3()}", LogLevel.Info);
             GameLocation_UpdateWhenCurrentLocation_Call(__instance, time);
 
@@ -79,7 +82,7 @@ namespace BeaSummitPatches
             // smonitor.Log("postfix called!", LogLevel.Info);
         }
 
-        public static IEnumerable<CodeInstruction> Game1_updateWeather_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        public static IEnumerable<CodeInstruction> Game1_drawWeather_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             try
             {
@@ -115,6 +118,26 @@ namespace BeaSummitPatches
                 smonitor.Log($"Error in Game1_updateWeather_Transpiler:\n{err}", LogLevel.Error);
                 return instructions;
             }
+        }
+
+        public static void Game1_drawWeather_Postfix(GameTime time, RenderTarget2D target_screen)
+        {
+            Game1.spriteBatch.Begin(SpriteSortMode.Texture, BlendState.AlphaBlend, SamplerState.PointClamp);
+            if (Game1.currentLocation.IsRainingHere() && Game1.currentLocation is Summit && (!Game1.eventUp || Game1.currentLocation.isTileOnMap(new Vector2(Game1.viewport.X / 64, Game1.viewport.Y / 64))))
+            {
+                bool isGreenRain = Game1.IsGreenRainingHere();
+                Color rainColor = (isGreenRain ? Color.LimeGreen : Color.White);
+                int vibrancy = ((!isGreenRain) ? 1 : 2);
+                for (int i = 0; i < Game1.rainDrops.Length; i++)
+                {
+                    for (int j = 0; j < vibrancy; j++)
+                    {
+                        Game1.spriteBatch.Draw(Game1.rainTexture, Game1.rainDrops[i].position, Game1.getSourceRectForStandardTileSheet(Game1.rainTexture, Game1.rainDrops[i].frame + (isGreenRain ? 4 : 0), 16, 16), rainColor, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
+                    }
+                }
+            }
+            Game1.spriteBatch.End();
+            
         }
     }
 }
