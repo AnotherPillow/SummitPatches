@@ -9,4 +9,4 @@ A mod originally made for Bea's Summit Beautification mod, but split off, to aim
 
 ## Download
 
-[Nexus Mods]()
+[Nexus Mods](https://nexusmods.com/stardewvalley/mods/37166)

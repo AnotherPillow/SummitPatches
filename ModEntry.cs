@@ -104,17 +104,17 @@ namespace BeaSummitPatches
                 matcher.ThrowIfNotMatch("Failed to match summit check");
                 matcher.RemoveInstructions(3);
 
-                matcher.Instructions().ForEach(inst =>
-                    {
-                        smonitor.Log($"{inst.ToString()}", LogLevel.Info);
-                    }
-                );
+                // matcher.Instructions().ForEach(inst =>
+                //     {
+                //         smonitor.Log($"{inst.ToString()}", LogLevel.Info);
+                //     }
+                // );
 
                 return matcher.Instructions();
             }
             catch (Exception err)
             {
-                smonitor.Log($"Error in Game1_updateWeather_Transpiler:\n{err}", LogLevel.Error);
+                smonitor.Log($"Error in Game1_drawWeather_Transpiler:\n{err}", LogLevel.Error);
                 return instructions;
             }
         }

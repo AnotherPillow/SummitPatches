@@ -10,12 +10,13 @@
   "UniqueID": "Pillow.SummitPatches",
   "Name": "Summit Patches",
   "Author": "Pillow",
-  "Version": "1.0.0",
+  "Version": "1.0.0-Debug",
   "Description": "Aims to dehardcode some features relating to the Summit.",
   "MinimumApiVersion": "4.0.0",
   "MinimumGameVersion": "1.6",
   "EntryDll": "SummitPatches.dll",
   "UpdateKeys": [
+    "Nexus:37166",
     "Nexus:???"
   ]
 }

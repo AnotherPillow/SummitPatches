@@ -14,7 +14,7 @@
     <Authors>Pillow</Authors>
     <MinimumApiVersion>4.0.0</MinimumApiVersion>
     <MinimumGameVersion>1.6</MinimumGameVersion>
-    <UpdateKeys>Nexus:???</UpdateKeys>
+    <UpdateKeys>Nexus:37166</UpdateKeys>
   </PropertyGroup>
 
   <ItemGroup>
