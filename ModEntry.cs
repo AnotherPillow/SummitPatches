@@ -15,7 +15,7 @@ namespace BeaSummitPatches
     /// <summary>The mod entry point.</summary>
     internal sealed class ModEntry : Mod
     {
-        public static IMonitor smonitor;
+        public static IMonitor smonitor = null!;
         internal static Action<GameLocation, GameTime> GameLocation_UpdateWhenCurrentLocation_Call = null!;
         public override void Entry(IModHelper helper)
         {
@@ -60,8 +60,7 @@ namespace BeaSummitPatches
 
             harmony.Patch(
                 original: AccessTools.Method(typeof(StardewValley.Game1), nameof(StardewValley.Game1.drawWeather)),
-                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_drawWeather_Transpiler)),
-                postfix: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_drawWeather_Postfix))
+                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_drawWeather_Transpiler))
             );
 
         }
@@ -105,11 +104,11 @@ namespace BeaSummitPatches
                 matcher.ThrowIfNotMatch("Failed to match summit check");
                 matcher.RemoveInstructions(3);
 
-                // matcher.Instructions().ForEach(inst =>
-                //     {
-                //         Console.WriteLine(inst);
-                //     }
-                // );
+                matcher.Instructions().ForEach(inst =>
+                    {
+                        smonitor.Log($"{inst.ToString()}", LogLevel.Info);
+                    }
+                );
 
                 return matcher.Instructions();
             }
@@ -118,26 +117,6 @@ namespace BeaSummitPatches
                 smonitor.Log($"Error in Game1_updateWeather_Transpiler:\n{err}", LogLevel.Error);
                 return instructions;
             }
-        }
-
-        public static void Game1_drawWeather_Postfix(GameTime time, RenderTarget2D target_screen)
-        {
-            Game1.spriteBatch.Begin(SpriteSortMode.Texture, BlendState.AlphaBlend, SamplerState.PointClamp);
-            if (Game1.currentLocation.IsRainingHere() && Game1.currentLocation is Summit && (!Game1.eventUp || Game1.currentLocation.isTileOnMap(new Vector2(Game1.viewport.X / 64, Game1.viewport.Y / 64))))
-            {
-                bool isGreenRain = Game1.IsGreenRainingHere();
-                Color rainColor = (isGreenRain ? Color.LimeGreen : Color.White);
-                int vibrancy = ((!isGreenRain) ? 1 : 2);
-                for (int i = 0; i < Game1.rainDrops.Length; i++)
-                {
-                    for (int j = 0; j < vibrancy; j++)
-                    {
-                        Game1.spriteBatch.Draw(Game1.rainTexture, Game1.rainDrops[i].position, Game1.getSourceRectForStandardTileSheet(Game1.rainTexture, Game1.rainDrops[i].frame + (isGreenRain ? 4 : 0), 16, 16), rainColor, 0f, Vector2.Zero, 4f, SpriteEffects.None, 1f);
-                    }
-                }
-            }
-            Game1.spriteBatch.End();
-            
         }
     }
 }

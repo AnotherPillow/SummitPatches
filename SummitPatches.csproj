@@ -7,13 +7,14 @@
     <EnableHarmony>true</EnableHarmony> 
     <LangVersion>preview</LangVersion>
 
-    <UniqueID>Pillow.BeaSummitPatches</UniqueID>
-    <Name>Bea's Summit Mod Patches</Name>
-    <Description>Summit Patches for Bea's summit mod (summit is pain)</Description>
+    <UniqueID>Pillow.SummitPatches</UniqueID>
+    <Name>Summit Patches</Name>
+    <Description>Aims to dehardcode some features relating to the Summit.</Description>
     <Version>1.0.0</Version>
     <Authors>Pillow</Authors>
     <MinimumApiVersion>4.0.0</MinimumApiVersion>
     <MinimumGameVersion>1.6</MinimumGameVersion>
+    <UpdateKeys>Nexus:???</UpdateKeys>
   </PropertyGroup>
 
   <ItemGroup>

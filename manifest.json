@@ -7,12 +7,15 @@
    | 
    */
   "$schema": "https://smapi.io/schemas/manifest.json",
-  "UniqueID": "Pillow.BeaSummitPatches",
-  "Name": "Bea's Summit Mod Patches",
+  "UniqueID": "Pillow.SummitPatches",
+  "Name": "Summit Patches",
   "Author": "Pillow",
-  "Version": "1.0.0-Debug",
-  "Description": "Summit Patches for Bea's summit mod (summit is pain)",
+  "Version": "1.0.0",
+  "Description": "Aims to dehardcode some features relating to the Summit.",
   "MinimumApiVersion": "4.0.0",
   "MinimumGameVersion": "1.6",
-  "EntryDll": "BeaSummitPatches.dll"
+  "EntryDll": "SummitPatches.dll",
+  "UpdateKeys": [
+    "Nexus:???"
+  ]
 }

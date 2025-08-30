@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeaSummitPatches", "BeaSummitPatches.csproj", "{C010DA4D-8199-44CC-8A15-062F19440C04}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SummitPatches", "SummitPatches.csproj", "{C010DA4D-8199-44CC-8A15-062F19440C04}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
