@@ -63,22 +63,12 @@ namespace BeaSummitPatches
                 transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Game1_updateWeather_Transpiler))
             );
 
-            harmony.Patch(
-                original: AccessTools.Method(typeof(StardewValley.GameLocation), nameof(StardewValley.GameLocation.setUpLocationSpecificFlair)),
-                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.GameLocation_setUpLocationSpecificFlair_Transpiler))
-            );
-
-            harmony.Patch(
-                original: AccessTools.Method(typeof(StardewValley.Locations.Summit), "showQiCheatingEvent"),
-                transpiler: new HarmonyMethod(typeof(ModEntry), nameof(ModEntry.Summit_showQiCheatingEvent_Transpiler))
-            );
-
         }
 
         // return false to skip original, true to run the original
         public static bool UpdateWhenCurrentLocation_Prefix(Summit __instance, GameTime time)
         {
-            // smonitor.Log($"update when current location prefix called! is raining here: {Game1.currentLocation.IsRainingHere()}, other check {!Game1.eventUp || Game1.currentLocation.isTileOnMap(new Vector2(Game1.viewport.X / 64, Game1.viewport.Y / 64))}", LogLevel.Info);
+            // smonitor.Log($"update when current location prefix called! is raining here: {Game1.currentLocation.IsRainingHere()}, other check {!Game1.eventUp || Game1.currentLocation.isTileOnMap(new Vector2(Game1.viewport.X / 64, Game1.viewport.Y / 64))}, current ambient colour {Game1.ambientLight.ToVector3()}", LogLevel.Info);
             GameLocation_UpdateWhenCurrentLocation_Call(__instance, time);
 
             return false;
@@ -88,7 +78,7 @@ namespace BeaSummitPatches
         {
             // smonitor.Log("postfix called!", LogLevel.Info);
         }
-        
+
         public static IEnumerable<CodeInstruction> Game1_updateWeather_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
         {
             try
@@ -123,105 +113,6 @@ namespace BeaSummitPatches
             catch (Exception err)
             {
                 smonitor.Log($"Error in Game1_updateWeather_Transpiler:\n{err}", LogLevel.Error);
-                return instructions;
-            }
-        }
-
-        public static IEnumerable<CodeInstruction> GameLocation_setUpLocationSpecificFlair_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
-        {
-            try
-            {
-                CodeMatcher matcher = new(instructions, generator);
-
-                // refuses to work for some reason
-
-                // IL_02b1: ldloc.s 7
-                // IL_02b3: ldstr "Summit"
-                // IL_02b8: call bool [System.Runtime]System.String::op_Equality(string, string)
-                // IL_02bd: brtrue IL_0514
-
-                // // break;
-                // IL_02c2: ret
-
-
-                matcher.MatchStartForward(
-                    [
-                        // new(OpCodes.Ldloc_S),
-                        new(OpCodes.Ldstr, "Summit"),
-                        // new(OpCodes.Call),
-                        // new(OpCodes.Brtrue),
-                        // new(OpCodes.Ret),
-                    ]
-                );
-
-                
-
-                matcher.ThrowIfNotMatch("Failed to match gamelocation specific flair check");
-                matcher.RemoveInstructions(1);
-                matcher.InsertAndAdvance(
-                    [
-                        new(OpCodes.Ldstr, "BeaSummitPatches.SummitDarkReplacement"),
-                        // new(OpCodes.Ldstr, "BeaSummitPatches.SummitDarkReplacement"),
-                    ]
-                );
-
-                // matcher.Instructions().ForEach(inst =>
-                //     {
-                //         smonitor.Log(inst.ToString(), LogLevel.Info);
-                //     }
-                // );
-
-                // matcher.Instructions().ForEach(inst =>
-                //     {
-                //         Console.WriteLine(inst);
-                //     }
-                // );
-
-                return matcher.Instructions();
-            }
-            catch (Exception err)
-            {
-                smonitor.Log($"Error in GameLocation_setUpLocationSpecificFlair_Transpiler:\n{err}", LogLevel.Error);
-                return instructions;
-            }
-        }
-
-        public static IEnumerable<CodeInstruction> Summit_showQiCheatingEvent_Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
-        {
-            try
-            {
-                CodeMatcher matcher = new(instructions, generator);
-
-                
-                // Game1.player.health = -1;
-                // IL_001c: call class StardewValley.Farmer StardewValley.Game1::get_player()
-                // IL_0021: ldc.i4.m1
-                // IL_0022: stfld int32 StardewValley.Farmer::health
-
-
-                matcher.MatchStartForward(
-                    [
-                        new(OpCodes.Call),
-                        new(OpCodes.Ldc_I4_M1),
-                        new(OpCodes.Stfld),
-                    ]
-                );
-
-
-                matcher.ThrowIfNotMatch("Failed to match showqicheatingevent");
-                matcher.Advance(1);
-                matcher.RemoveInstructions(1);
-                matcher.InsertAndAdvance(
-                    [
-                        new(OpCodes.Ldc_I4_8),
-                    ]
-                );
-
-                return matcher.Instructions();
-            }
-            catch (Exception err)
-            {
-                smonitor.Log($"Error in GameLocation_setUpLocationSpecificFlair_Transpiler:\n{err}", LogLevel.Error);
                 return instructions;
             }
         }
